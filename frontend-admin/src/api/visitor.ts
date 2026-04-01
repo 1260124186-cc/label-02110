@@ -18,7 +18,7 @@ export async function getVisitorInfo(visitorId: string): Promise<VisitorInfo> {
   await delay(600)
 
   const now = new Date()
-  const expireDate = new Date(now.getTime() + 60 * 1000) // 1分钟后过期
+  const expireDate = new Date(now.getTime() + 24 * 60 * 60 * 1000) // 24小时后过期
 
   return {
     id: visitorId,

@@ -189,7 +189,7 @@ async function handleRefresh() {
       visitorInfo.value.qrCode = newQrCode
       // 更新有效期
       const now = new Date()
-      const expireDate = new Date(now.getTime() + 60 * 1000)
+      const expireDate = new Date(now.getTime() + 24 * 60 * 60 * 1000)
       visitorInfo.value.visitDate = formatDateTime(now)
       visitorInfo.value.expireDate = formatDateTime(expireDate)
       visitorInfo.value.status = 'valid'
