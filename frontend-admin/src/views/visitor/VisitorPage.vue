@@ -52,6 +52,12 @@
           </van-tag>
         </div>
 
+        <!-- 倒计时显示 -->
+        <div class="countdown-wrapper" v-if="visitorInfo?.status === 'valid'">
+          <van-icon name="clock-o" class="countdown-icon" />
+          <span class="countdown-text">剩余 {{ formattedTime }}</span>
+        </div>
+
         <van-button
           type="primary"
           plain
@@ -85,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { showDialog } from 'vant'
 import QrcodeVue from 'qrcode.vue'
@@ -94,6 +100,7 @@ import { useUserStore } from '@/stores/user'
 import { getVisitorInfo, refreshQRCode } from '@/api/visitor'
 import { formatPhone } from '@/utils/validators'
 import { successToast, failToast, showLoading } from '@/utils/toast'
+import { useCountdown } from '@/composables/useCountdown'
 import type { VisitorInfo } from '@/types'
 
 const router = useRouter()
@@ -103,6 +110,9 @@ const userStore = useUserStore()
 const visitorInfo = ref<VisitorInfo | null>(null)
 const refreshing = ref(false)
 const qrcodeSize = ref(200)
+
+// 倒计时
+const { countdown, formattedTime, startByExpireTime, reset } = useCountdown()
 
 // 计算属性
 const maskedPhone = computed(() => formatPhone(userStore.phone))
@@ -134,12 +144,23 @@ const statusText = computed(() => {
   }
 })
 
+// 监听倒计时，到期自动设置为已过期
+watch(countdown, (newCount) => {
+  if (newCount <= 0 && visitorInfo.value && visitorInfo.value.status === 'valid') {
+    visitorInfo.value.status = 'expired'
+  }
+})
+
 // 加载访客信息
 async function loadVisitorInfo() {
   try {
     const info = await getVisitorInfo(userStore.visitorId)
     info.phone = userStore.phone
     visitorInfo.value = info
+
+    // 启动倒计时
+    reset()
+    startByExpireTime(info.expireDate)
   } catch {
     failToast('加载失败')
   }
@@ -163,6 +184,10 @@ async function handleRefresh() {
       visitorInfo.value.visitDate = formatDateTime(now)
       visitorInfo.value.expireDate = formatDateTime(expireDate)
       visitorInfo.value.status = 'valid'
+
+      // 重置并重新启动倒计时
+      reset()
+      startByExpireTime(visitorInfo.value.expireDate)
     }
 
     loadingToast.close()
@@ -321,7 +346,7 @@ onMounted(() => {
 }
 
 .qrcode-status {
-  margin-bottom: $spacing-md;
+  margin-bottom: $spacing-xs;
 
   .status-icon {
     margin-right: 4px;
@@ -330,6 +355,27 @@ onMounted(() => {
   :deep(.van-tag) {
     padding: 4px 12px;
     font-size: $font-size-sm;
+  }
+}
+
+.countdown-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: $spacing-md;
+  padding: 8px 16px;
+  background: rgba(46, 134, 222, 0.08);
+  border-radius: 20px;
+
+  .countdown-icon {
+    color: $primary-color;
+    font-size: 14px;
+  }
+
+  .countdown-text {
+    font-size: $font-size-sm;
+    color: $primary-color;
+    font-weight: $font-weight-medium;
   }
 }
 
