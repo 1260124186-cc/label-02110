@@ -1,0 +1,511 @@
+// ============================================
+// 重置样式
+// ============================================
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-size: $font-size-body;
+  font-weight: $font-weight-regular;
+  line-height: $line-height-normal;
+  color: $text-primary;
+  background-color: $bg-page;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// ============================================
+// 链接规范 - 所有链接必须可跳转
+// ============================================
+a {
+  color: $primary-color;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: $primary-dark;
+  }
+
+  &:active {
+    color: $primary-dark;
+    opacity: 0.8;
+  }
+
+  // 禁止空链接
+  &[href=""],
+  &[href="#"],
+  &:not([href]) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+// ============================================
+// 图片规范 - 确保可正确加载
+// ============================================
+img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  object-fit: cover;
+
+  // 加载失败时的占位样式
+  &[src=""],
+  &:not([src]) {
+    background: $bg-input;
+    min-height: 100px;
+  }
+}
+
+// ============================================
+// 表单元素
+// ============================================
+input,
+button,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  outline: none;
+  border: none;
+  background: none;
+}
+
+button {
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+// ============================================
+// 字体层级
+// ============================================
+h1, .h1 {
+  font-size: $font-size-h1;
+  font-weight: $font-weight-bold;
+  line-height: $line-height-tight;
+  color: $text-primary;
+}
+
+h2, .h2 {
+  font-size: $font-size-h2;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-tight;
+  color: $text-primary;
+}
+
+h3, .h3 {
+  font-size: $font-size-h3;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-normal;
+  color: $text-primary;
+}
+
+h4, .h4 {
+  font-size: $font-size-h4;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-normal;
+  color: $text-primary;
+}
+
+small, .small {
+  font-size: $font-size-xs;
+  color: $text-tertiary;
+}
+
+// ============================================
+// 页面布局
+// ============================================
+.page-container {
+  min-height: 100vh;
+  padding: $spacing-md;
+  background: $bg-gradient;
+  display: flex;
+  flex-direction: column;
+}
+
+// ============================================
+// 卡片组件 - 视觉区分
+// ============================================
+.card {
+  background: $bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-md;
+  padding: $spacing-lg;
+  border: 1px solid $border-light;
+  transition: box-shadow $transition-normal;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+  }
+}
+
+// ============================================
+// 区域分隔
+// ============================================
+.section {
+  background: $bg-section;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+
+  & + .section {
+    margin-top: $spacing-md;
+  }
+}
+
+.divider {
+  height: 1px;
+  background: $divider-color;
+  margin: $spacing-md 0;
+}
+
+// ============================================
+// 文本工具类
+// ============================================
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.text-primary { color: $text-primary; }
+.text-secondary { color: $text-secondary; }
+.text-tertiary { color: $text-tertiary; }
+.text-brand { color: $primary-color; }
+.text-success { color: $success-color; }
+.text-warning { color: $warning-color; }
+.text-danger { color: $danger-color; }
+
+.font-medium { font-weight: $font-weight-medium; }
+.font-semibold { font-weight: $font-weight-semibold; }
+.font-bold { font-weight: $font-weight-bold; }
+
+// ============================================
+// 间距工具类
+// ============================================
+.mt-xs { margin-top: $spacing-xs; }
+.mt-sm { margin-top: $spacing-sm; }
+.mt-md { margin-top: $spacing-md; }
+.mt-lg { margin-top: $spacing-lg; }
+.mt-xl { margin-top: $spacing-xl; }
+
+.mb-xs { margin-bottom: $spacing-xs; }
+.mb-sm { margin-bottom: $spacing-sm; }
+.mb-md { margin-bottom: $spacing-md; }
+.mb-lg { margin-bottom: $spacing-lg; }
+.mb-xl { margin-bottom: $spacing-xl; }
+
+.pt-xs { padding-top: $spacing-xs; }
+.pt-sm { padding-top: $spacing-sm; }
+.pt-md { padding-top: $spacing-md; }
+.pt-lg { padding-top: $spacing-lg; }
+
+.pb-xs { padding-bottom: $spacing-xs; }
+.pb-sm { padding-bottom: $spacing-sm; }
+.pb-md { padding-bottom: $spacing-md; }
+.pb-lg { padding-bottom: $spacing-lg; }
+
+// ============================================
+// 安全区域适配
+// ============================================
+.safe-area-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-area-top {
+  padding-top: constant(safe-area-inset-top);
+  padding-top: env(safe-area-inset-top);
+}
+
+// ============================================
+// Vant 样式覆盖
+// ============================================
+:root {
+  --van-primary-color: #{$primary-color};
+  --van-success-color: #{$success-color};
+  --van-warning-color: #{$warning-color};
+  --van-danger-color: #{$danger-color};
+  --van-text-color: #{$text-primary};
+  --van-text-color-2: #{$text-secondary};
+  --van-text-color-3: #{$text-tertiary};
+  --van-border-color: #{$border-color};
+  --van-background: #{$bg-page};
+  --van-background-2: #{$bg-card};
+  --van-button-primary-background: #{$primary-color};
+  --van-button-primary-border-color: #{$primary-color};
+  --van-button-default-border-color: #{$border-color};
+  --van-field-input-text-color: #{$text-primary};
+  --van-field-placeholder-text-color: #{$text-placeholder};
+  --van-toast-max-width: 70%;
+  --van-toast-font-size: #{$font-size-sm};
+  --van-toast-line-height: #{$line-height-normal};
+}
+
+// 修复 Toast 样式问题
+.van-toast {
+  max-width: 70% !important;
+  word-break: break-all !important;
+  white-space: normal !important;
+
+  &.van-toast--text {
+    min-width: auto !important;
+    padding: 12px 16px !important;
+  }
+
+  &.van-toast--loading {
+    .van-loading__text {
+      margin-top: 8px !important;
+    }
+  }
+}
+
+// 修复 Overlay 可能导致的空白问题
+.van-overlay {
+  background: rgba(0, 0, 0, 0.5) !important;
+}
+
+// 修复 Popup 样式
+.van-popup {
+  &.van-popup--center {
+    max-width: 90% !important;
+    max-height: 90% !important;
+  }
+}
+
+// Dialog 弹窗样式优化
+.van-dialog {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+
+  .van-dialog__header {
+    padding: 24px 24px 12px !important;
+    font-weight: 600 !important;
+  }
+
+  .van-dialog__message {
+    padding: 12px 24px 24px !important;
+    color: $text-secondary !important;
+  }
+
+  .van-dialog__footer {
+    display: flex !important;
+    border-top: 1px solid $border-light !important;
+
+    .van-dialog__cancel,
+    .van-dialog__confirm {
+      flex: 1 !important;
+      height: 50px !important;
+      border: none !important;
+      font-size: 16px !important;
+      font-weight: 500 !important;
+
+      &::after {
+        display: none !important;
+      }
+    }
+
+    .van-dialog__cancel {
+      color: $text-secondary !important;
+      background: transparent !important;
+      border-right: 1px solid $border-light !important;
+
+      &:active {
+        background: $bg-hover !important;
+      }
+    }
+
+    .van-dialog__confirm {
+      color: $primary-color !important;
+      background: transparent !important;
+
+      &:active {
+        background: $bg-hover !important;
+      }
+    }
+  }
+
+  // 移除按钮的 hairline 边框
+  .van-hairline--top::after,
+  .van-hairline--left::after {
+    display: none !important;
+  }
+}
+
+// ============================================
+// 交互反馈
+// ============================================
+.clickable {
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover {
+    background: $bg-hover;
+  }
+
+  &:active {
+    background: $bg-active;
+    transform: scale(0.98);
+  }
+}
+
+// 加载状态
+.is-loading {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+// ============================================
+// 自定义 Toast 样式 - 顶部小消息（图标和文字一行）
+// ============================================
+.custom-toast {
+  &.van-toast {
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    color: $text-primary !important;
+    border-radius: 20px !important;
+    font-size: 14px !important;
+    font-weight: $font-weight-medium !important;
+    line-height: 1.4 !important;
+    max-width: 280px !important;
+    min-width: auto !important;
+    min-height: auto !important;
+    padding: 10px 16px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    flex-direction: row !important;
+    align-items: center !important;
+
+    .van-icon {
+      margin-bottom: 0 !important;
+      margin-right: 6px !important;
+      font-size: 16px !important;
+    }
+
+    .van-toast__text {
+      margin-top: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    // 成功状态
+    &.van-toast--success {
+      background: rgba(255, 255, 255, 0.98) !important;
+      color: $success-color !important;
+      border: 1px solid rgba($success-color, 0.2) !important;
+
+      .van-icon {
+        color: $success-color !important;
+      }
+    }
+
+    // 失败状态
+    &.van-toast--fail {
+      background: rgba(255, 255, 255, 0.98) !important;
+      color: $danger-color !important;
+      border: 1px solid rgba($danger-color, 0.2) !important;
+
+      .van-icon {
+        color: $danger-color !important;
+      }
+    }
+
+    // Loading 状态
+    &.van-toast--loading {
+      background: rgba(255, 255, 255, 0.98) !important;
+      color: $text-primary !important;
+
+      .van-loading {
+        margin-right: 8px !important;
+        margin-bottom: 0 !important;
+
+        .van-loading__spinner {
+          color: $primary-color !important;
+          width: 16px !important;
+          height: 16px !important;
+        }
+      }
+
+      .van-loading__text {
+        margin-top: 0 !important;
+        margin-left: 0 !important;
+        font-size: 14px !important;
+        font-weight: $font-weight-medium !important;
+        color: $text-primary !important;
+      }
+    }
+  }
+}
+
+// 自定义 Loading 样式
+.custom-loading {
+  &.van-loading {
+    .van-loading__spinner {
+      color: $primary-color !important;
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .van-loading__text {
+      margin-top: 12px !important;
+      font-size: 14px !important;
+      font-weight: $font-weight-medium !important;
+      color: $text-secondary !important;
+    }
+  }
+}
+
+// 全屏 Loading 遮罩优化
+.van-overlay {
+  background: rgba(0, 0, 0, 0.3) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+// Toast 进入动画优化 - 固定在顶部居中
+.van-toast {
+  animation: toast-slide-down 0.3s ease-out !important;
+  position: fixed !important;
+  top: 60px !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  width: fit-content !important;
+  transform: none !important;
+  bottom: auto !important;
+}
+
+@keyframes toast-slide-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
