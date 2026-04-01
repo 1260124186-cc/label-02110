@@ -43,6 +43,10 @@
           <div class="qrcode-overlay" v-if="refreshing">
             <van-loading type="spinner" color="#fff" />
           </div>
+          <div class="qrcode-expired-overlay" v-if="visitorInfo?.status === 'expired'">
+            <van-icon name="closed" size="40" color="#fff" />
+            <span class="expired-text">二维码已过期</span>
+          </div>
         </div>
 
         <div class="qrcode-status">
@@ -50,6 +54,12 @@
             <van-icon :name="statusIcon" class="status-icon" />
             {{ statusText }}
           </van-tag>
+        </div>
+
+        <div class="countdown-wrapper" v-if="visitorInfo?.status === 'valid'">
+          <van-icon name="clock-o" class="countdown-icon" />
+          <span class="countdown-text">剩余有效时间：</span>
+          <span class="countdown-value">{{ remainingTimeText }}</span>
         </div>
 
         <van-button
@@ -85,7 +95,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showDialog } from 'vant'
 import QrcodeVue from 'qrcode.vue'
@@ -103,6 +113,8 @@ const userStore = useUserStore()
 const visitorInfo = ref<VisitorInfo | null>(null)
 const refreshing = ref(false)
 const qrcodeSize = ref(200)
+const remainingSeconds = ref(0)
+let countdownTimer: number | null = null
 
 // 计算属性
 const maskedPhone = computed(() => formatPhone(userStore.phone))
@@ -127,12 +139,61 @@ const statusIcon = computed(() => {
 
 const statusText = computed(() => {
   switch (visitorInfo.value?.status) {
-    case 'valid': return '有效'
+    case 'valid': return '出示中'
     case 'expired': return '已过期'
     case 'used': return '已使用'
     default: return '加载中'
   }
 })
+
+const remainingTimeText = computed(() => {
+  const total = remainingSeconds.value
+  if (total <= 0) return '即将过期'
+
+  const hours = Math.floor(total / 3600)
+  const minutes = Math.floor((total % 3600) / 60)
+  const seconds = total % 60
+
+  if (hours > 0) {
+    return `${hours}小时${minutes}分${seconds}秒`
+  } else if (minutes > 0) {
+    return `${minutes}分${seconds}秒`
+  } else {
+    return `${seconds}秒`
+  }
+})
+
+// 启动倒计时
+function startCountdown() {
+  if (!visitorInfo.value?.expireDate) return
+
+  const expireTime = new Date(visitorInfo.value.expireDate).getTime()
+  const now = Date.now()
+  remainingSeconds.value = Math.max(0, Math.floor((expireTime - now) / 1000))
+
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+  }
+
+  countdownTimer = window.setInterval(() => {
+    remainingSeconds.value--
+
+    if (remainingSeconds.value <= 0) {
+      stopCountdown()
+      if (visitorInfo.value) {
+        visitorInfo.value.status = 'expired'
+      }
+    }
+  }, 1000)
+}
+
+// 停止倒计时
+function stopCountdown() {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+}
 
 // 加载访客信息
 async function loadVisitorInfo() {
@@ -140,6 +201,10 @@ async function loadVisitorInfo() {
     const info = await getVisitorInfo(userStore.visitorId)
     info.phone = userStore.phone
     visitorInfo.value = info
+
+    if (info.status === 'valid') {
+      startCountdown()
+    }
   } catch {
     failToast('加载失败')
   }
@@ -167,6 +232,7 @@ async function handleRefresh() {
 
     loadingToast.close()
     successToast('刷新成功')
+    startCountdown()
   } catch {
     loadingToast.close()
     failToast('刷新失败')
@@ -206,6 +272,10 @@ async function handleLogout() {
 
 onMounted(() => {
   loadVisitorInfo()
+})
+
+onUnmounted(() => {
+  stopCountdown()
 })
 </script>
 
@@ -320,6 +390,27 @@ onMounted(() => {
   justify-content: center;
 }
 
+.qrcode-expired-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  border-radius: $radius-lg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-sm;
+
+  .expired-text {
+    color: #fff;
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
+  }
+}
+
 .qrcode-status {
   margin-bottom: $spacing-md;
 
@@ -331,6 +422,35 @@ onMounted(() => {
     padding: 4px 12px;
     font-size: $font-size-sm;
   }
+}
+
+.countdown-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: $spacing-md;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #FFF7E6 0%, #FFEED8 100%);
+  border-radius: 16px;
+  border: 1px solid #FFD591;
+}
+
+.countdown-icon {
+  color: #FF8C00;
+  font-size: 14px;
+}
+
+.countdown-text {
+  font-size: $font-size-xs;
+  color: #B36D00;
+}
+
+.countdown-value {
+  font-size: $font-size-xs;
+  color: #E67E00;
+  font-weight: $font-weight-semibold;
+  font-variant-numeric: tabular-nums;
 }
 
 .refresh-btn {
