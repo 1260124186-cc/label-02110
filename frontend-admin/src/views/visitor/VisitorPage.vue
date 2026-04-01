@@ -20,6 +20,13 @@
             <span class="info-value">{{ visitorInfo?.visitDate || '-' }}</span>
           </div>
           <div class="info-row">
+            <span class="info-label">剩余时间</span>
+            <span class="info-value" :class="{ 'text-danger': isExpired }">
+              <van-icon name="clock-o" class="countdown-icon" />
+              {{ formattedTime }}
+            </span>
+          </div>
+          <div class="info-row">
             <span class="info-label">有效期至</span>
             <span class="info-value text-brand">{{ visitorInfo?.expireDate || '-' }}</span>
           </div>
@@ -28,7 +35,7 @@
 
       <!-- 二维码卡片 -->
       <section class="qrcode-card card">
-        <div class="qrcode-wrapper" :class="{ 'is-loading': refreshing }">
+        <div class="qrcode-wrapper" :class="{ 'is-loading': refreshing, 'is-expired': isExpired }">
           <QrcodeVue
             v-if="visitorInfo?.qrCode"
             :value="visitorInfo.qrCode"
@@ -42,6 +49,11 @@
 
           <div class="qrcode-overlay" v-if="refreshing">
             <van-loading type="spinner" color="#fff" />
+          </div>
+
+          <div class="qrcode-expired-overlay" v-if="isExpired">
+            <van-icon name="warning-o" size="48" color="#fff" />
+            <p>二维码已过期</p>
           </div>
         </div>
 
@@ -59,10 +71,11 @@
           size="small"
           icon="replay"
           :loading="refreshing"
+          :disabled="refreshing && !isExpired"
           @click="handleRefresh"
           class="refresh-btn"
         >
-          刷新二维码
+          {{ isExpired ? '重新获取' : '刷新二维码' }}
         </van-button>
 
         <p class="qrcode-tip">二维码每次刷新后有效期重置</p>
@@ -85,13 +98,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showDialog } from 'vant'
 import QrcodeVue from 'qrcode.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useUserStore } from '@/stores/user'
 import { getVisitorInfo, refreshQRCode } from '@/api/visitor'
+import { useCountdown } from '@/composables/useCountdown'
 import { formatPhone } from '@/utils/validators'
 import { successToast, failToast, showLoading } from '@/utils/toast'
 import type { VisitorInfo } from '@/types'
@@ -104,10 +118,16 @@ const visitorInfo = ref<VisitorInfo | null>(null)
 const refreshing = ref(false)
 const qrcodeSize = ref(200)
 
+// 倒计时
+const { remainingSeconds, formattedTime, startByEndTime } = useCountdown()
+
 // 计算属性
 const maskedPhone = computed(() => formatPhone(userStore.phone))
 
+const isExpired = computed(() => remainingSeconds.value <= 0)
+
 const statusTagType = computed(() => {
+  if (isExpired.value) return 'danger'
   switch (visitorInfo.value?.status) {
     case 'valid': return 'success'
     case 'expired': return 'danger'
@@ -117,6 +137,7 @@ const statusTagType = computed(() => {
 })
 
 const statusIcon = computed(() => {
+  if (isExpired.value) return 'clock-o'
   switch (visitorInfo.value?.status) {
     case 'valid': return 'checked'
     case 'expired': return 'clock-o'
@@ -126,11 +147,19 @@ const statusIcon = computed(() => {
 })
 
 const statusText = computed(() => {
+  if (isExpired.value) return '已过期'
   switch (visitorInfo.value?.status) {
-    case 'valid': return '有效'
+    case 'valid': return '出示中'
     case 'expired': return '已过期'
     case 'used': return '已使用'
     default: return '加载中'
+  }
+})
+
+// 监听过期，自动更新状态
+watch(isExpired, (expired) => {
+  if (expired && visitorInfo.value && visitorInfo.value.status === 'valid') {
+    visitorInfo.value.status = 'expired'
   }
 })
 
@@ -140,6 +169,7 @@ async function loadVisitorInfo() {
     const info = await getVisitorInfo(userStore.visitorId)
     info.phone = userStore.phone
     visitorInfo.value = info
+    startByEndTime(info.expireDate)
   } catch {
     failToast('加载失败')
   }
@@ -163,6 +193,7 @@ async function handleRefresh() {
       visitorInfo.value.visitDate = formatDateTime(now)
       visitorInfo.value.expireDate = formatDateTime(expireDate)
       visitorInfo.value.status = 'valid'
+      startByEndTime(expireDate)
     }
 
     loadingToast.close()
@@ -252,6 +283,10 @@ onMounted(() => {
   &:not(:last-child) {
     border-bottom: 1px dashed $border-light;
   }
+
+  .countdown-icon {
+    margin-right: 4px;
+  }
 }
 
 .info-label {
@@ -263,9 +298,15 @@ onMounted(() => {
   font-size: $font-size-sm;
   color: $text-primary;
   font-weight: $font-weight-medium;
+  display: flex;
+  align-items: center;
 
   &.text-brand {
     color: $primary-color;
+  }
+
+  &.text-danger {
+    color: $danger-color;
   }
 }
 
@@ -291,9 +332,35 @@ onMounted(() => {
     opacity: 0.6;
   }
 
-  &:hover {
+  &.is-expired {
+    filter: grayscale(100%);
+    opacity: 0.7;
+  }
+
+  &:not(.is-expired):hover {
     border-color: $primary-color;
     box-shadow: 0 0 0 4px rgba($primary-color, 0.1);
+  }
+}
+
+.qrcode-expired-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: $radius-lg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+
+  p {
+    margin-top: $spacing-sm;
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
   }
 }
 
